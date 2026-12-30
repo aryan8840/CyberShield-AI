@@ -1,0 +1,57 @@
+
+# Virtual environments
+venv/
+.venv/
+env/
+cybershield-venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# Private databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Training datasets
+datasets/
+
+# Backup files
+*backup*.py
+*_v1.py
+*.bak
+
+# Unused models
+models/phishing_model.pkl
+cybershield_model.pkl
+
+# Generated reports and logs
+*.log
+alerts.json
+port_alerts.json
+dos_alerts.json
+unified_alerts.json
+security_report.txt
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary and generated files
+test_virustotal_limit.pytest_virustotal_limit.py
+anomaly_report.csv
+test_request.json
