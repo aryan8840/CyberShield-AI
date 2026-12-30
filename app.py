@@ -364,7 +364,7 @@ def dashboard(request: Request):
 
         return RedirectResponse("/login")
 
-    return FileResponse("static/index.html")
+    return FileResponse("templates/index.html")
 
 
 # ==========================================
