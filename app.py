@@ -232,11 +232,9 @@ class AutoResponseSettings(BaseModel):
 def require_login(request: Request):
 
     token = request.cookies.get("access_token")
-
     username = verify_token(token) if token else None
 
-    if not username:
-
+    if not username or not get_user(username):
         raise HTTPException(
             status_code=401,
             detail="Login required"
@@ -956,6 +954,12 @@ def virustotal_detection(
     user=Depends(require_login)
 ):
 
+    if os.getenv("CYBERSHIELD_DEMO_MODE") == "1":
+        raise HTTPException(
+            status_code=403,
+            detail="VirusTotal is disabled in public demo mode."
+        )
+
     result = check_virustotal(
         request.indicator,
         request.indicator_type
@@ -988,6 +992,53 @@ async def security_middleware(request: Request, call_next):
 
     path = request.url.path
     method = request.method
+
+    # Request size protection
+    if method in {"POST", "PUT", "PATCH", "DELETE"}:
+
+        max_size = 6 * 1024 * 1024
+
+        content_length = request.headers.get("content-length")
+
+        if content_length is None:
+            return JSONResponse(
+                status_code=411,
+                content={"detail": "Content-Length required"}
+            )
+
+        try:
+            size = int(content_length)
+            if size < 0:
+                raise ValueError
+        except ValueError:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "Invalid Content-Length"}
+            )
+
+        if size > max_size:
+            return JSONResponse(
+                status_code=413,
+                content={"detail": "Request too large"}
+            )
+
+    # Cross-site request protection
+    if method in {"POST", "PUT", "PATCH", "DELETE"}:
+
+        origin = request.headers.get("origin")
+
+        if os.getenv("CYBERSHIELD_DEMO_MODE") == "1":
+
+            allowed_origin = os.getenv(
+                "CYBERSHIELD_ALLOWED_ORIGIN", ""
+            ).rstrip("/")
+
+            if not allowed_origin or origin != allowed_origin:
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": "Origin not allowed"}
+                )
+
 
     key = None
     limit = 0

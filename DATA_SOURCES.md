@@ -4,16 +4,37 @@
 
 Authors: Arvind Prasad and Shalini Chandra
 Year: 2024
-Source: UCI Machine Learning Repository
 License: CC BY 4.0
+
+Source:
 https://archive.ics.uci.edu/dataset/967
 
-Used for feature extraction, preprocessing,
-phishing model training and evaluation.
+License:
+https://creativecommons.org/licenses/by/4.0/
+
+DOI: 10.1016/j.cose.2023.103545
+
+Used for URL feature extraction, preprocessing,
+model training and evaluation.
 
 ## NSL-KDD Dataset
 
-Used for network intrusion detection and
-anomaly detection research.
+Source: University of New Brunswick
+Canadian Institute for Cybersecurity
 
-Dataset redistribution terms require further review.
+https://www.unb.ca/cic/datasets/nsl.html
+
+Redistribution and use permitted with attribution.
+
+Reference:
+M. Tavallaee, E. Bagheri, W. Lu and A. Ghorbani,
+A Detailed Analysis of the KDD CUP 99 Data Set,
+CISDA, 2009.
+
+Used for intrusion and anomaly detection models.
+
+## Limitations
+
+Models are intended for educational demonstrations.
+Benchmark results do not guarantee real-world accuracy.
+Raw datasets are not included in this repository.
