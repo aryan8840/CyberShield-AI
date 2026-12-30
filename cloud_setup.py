@@ -1,6 +1,8 @@
 import os
-from database import create_users_table, create_user, get_user
-from auth import hash_password
+import sqlite3
+
+from database import create_users_table, get_user
+from auth import hash_password, verify_password
 
 
 def setup_demo_account():
@@ -8,21 +10,29 @@ def setup_demo_account():
     username = os.getenv("DEMO_USERNAME", "").strip()
     password = os.getenv("DEMO_PASSWORD", "")
 
-    if not username or len(password) < 12:
-        raise RuntimeError(
-            "Valid demo credentials are required."
-        )
+    if not username or not 12 <= len(password) <= 256:
+        raise RuntimeError("Valid admin credentials are required.")
 
     create_users_table()
 
-    if get_user(username):
-        print("Demo account already exists.")
+    user = get_user(username)
+
+    if user and verify_password(password, user["password_hash"]):
+        print("Admin account already configured.")
         return
 
-    if not create_user(username, hash_password(password)):
-        raise RuntimeError("Demo account creation failed.")
+    password_hash = hash_password(password)
 
-    print("Demo account created successfully.")
+    with sqlite3.connect("cybershield.db") as conn:
+
+        conn.execute("""
+            INSERT INTO users (username, password_hash)
+            VALUES (?, ?)
+            ON CONFLICT(username)
+            DO UPDATE SET password_hash = excluded.password_hash
+        """, (username, password_hash))
+
+    print("Admin credentials synchronized successfully.")
 
 
 if __name__ == "__main__":

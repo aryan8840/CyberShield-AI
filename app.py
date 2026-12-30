@@ -370,8 +370,6 @@ def dashboard(request: Request):
 # ==========================================
 
 @app.post("/detect/phishing")
-
-@app.post("/detect/phishing")
 def phishing_detection(
     request: URLRequest,
     user=Depends(require_login)
@@ -1110,3 +1108,115 @@ async def security_middleware(request: Request, call_next):
     return response
 
 
+
+
+# ==========================================
+# PUBLIC GUEST DEMO
+# ==========================================
+
+@app.get("/demo")
+def guest_demo_page():
+    return FileResponse("templates/demo.html")
+
+
+@app.post("/detect/demo/phishing")
+def guest_phishing(request: URLRequest):
+
+    from input_validator import validate_url
+
+    try:
+        url = request.url.strip()
+        validate_url(url)
+        return detect_phishing(url)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+
+@app.post("/detect/demo/brute-force")
+def guest_brute_force(request: BruteForceRequest):
+
+    logs = [
+        log.model_dump(mode="json")
+        for log in request.logs
+    ]
+
+    validate_ips(logs)
+
+    try:
+        return detect_brute_force(logs)
+
+    except (ValueError, TypeError):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or inconsistent timestamps"
+        )
+
+
+@app.post("/detect/demo/port-scan")
+def guest_port_scan(request: PortScanRequest):
+
+    logs = [
+        log.model_dump()
+        for log in request.logs
+    ]
+
+    validate_ips(logs)
+
+    return detect_port_scan(logs)
+
+
+@app.post("/detect/demo/dos")
+def guest_dos(request: DoSRequest):
+
+    logs = [
+        log.model_dump()
+        for log in request.logs
+    ]
+
+    validate_ips(logs)
+
+    return detect_dos(logs)
+
+
+@app.post("/detect/demo/network")
+def guest_network(request: NetworkRequest):
+
+    data = request.network_data
+
+    if len(data) != len(features):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Expected {len(features)} network features"
+        )
+
+    categorical = ["protocol_type", "service", "flag"]
+
+    for name, value in zip(features, data):
+
+        if name in categorical:
+
+            if not isinstance(value, str) or len(value) > 100:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Invalid categorical feature: {name}"
+                )
+
+        else:
+
+            if not isinstance(value, (int, float)):
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Invalid numeric feature: {name}"
+                )
+
+            if not math.isfinite(value) or not 0 <= value <= 10**12:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Invalid numeric value: {name}"
+                )
+
+    return detect_threat(data)

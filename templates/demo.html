@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield AI | Live Demo</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #080f1c;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+}
+header {
+    padding: 22px 6%;
+    border-bottom: 1px solid #243247;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.logo {
+    color: #38bdf8;
+    font-size: 23px;
+    font-weight: bold;
+}
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 20px;
+}
+.hero { margin-bottom: 35px; }
+h1 { font-size: 36px; margin-bottom: 12px; }
+p { color: #94a3b8; line-height: 1.6; }
+.tag {
+    color: #34d399;
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+.card {
+    background: #111c2e;
+    border: 1px solid #26364c;
+    border-radius: 14px;
+    padding: 24px;
+}
+h2 { font-size: 20px; }
+input {
+    width: 100%;
+    padding: 13px;
+    background: #080f1c;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: white;
+    margin: 12px 0;
+}
+button, .login {
+    background: #0284c7;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: bold;
+}
+button:hover, .login:hover {
+    background: #0369a1;
+}
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 300px;
+    overflow: auto;
+    background: #080f1c;
+    padding: 15px;
+    border-radius: 8px;
+    color: #67e8f9;
+    font-size: 13px;
+}
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CyberShield AI</div>
+    <a class="login" href="/login">Admin Login</a>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="tag">PUBLIC DEMO</div>
+    <h1>Intelligent Threat Detection</h1>
+    <p>Explore machine learning and rule-based cybersecurity
+    detection through an interactive educational demonstration.</p>
+    <p>Guest Mode | No account required | Simulated attacks only</p>
+</section>
+
+<div class="grid">
+
+<section class="card">
+    <h2>AI Phishing Detection</h2>
+    <p>Analyze URL characteristics using a trained machine learning model.</p>
+    <input id="url" placeholder="https://example.com" maxlength="4096">
+    <button onclick="scanPhishing(this)">Analyze URL</button>
+    <pre id="phishing">Awaiting analysis...</pre>
+</section>
+
+<section class="card">
+    <h2>Network Intrusion Detection</h2>
+    <p>Test the hybrid Random Forest and Isolation Forest model using sample features.</p>
+    <button onclick="scanNetwork(this)">Analyze Sample</button>
+    <pre id="network">Awaiting analysis...</pre>
+</section>
+
+<section class="card">
+    <h2>Brute Force Detection</h2>
+    <p>Detect repeated failed login attempts in simulated authentication logs.</p>
+    <button onclick="scanBrute(this)">Run Simulation</button>
+    <pre id="brute">Awaiting analysis...</pre>
+</section>
+
+<section class="card">
+    <h2>Port Scan Detection</h2>
+    <p>Identify suspicious patterns involving multiple destination ports.</p>
+    <button onclick="scanPorts(this)">Run Simulation</button>
+    <pre id="ports">Awaiting analysis...</pre>
+</section>
+
+<section class="card">
+    <h2>DoS Detection</h2>
+    <p>Analyze simulated high-volume network traffic records.</p>
+    <button onclick="scanDos(this)">Run Simulation</button>
+    <pre id="dos">Awaiting analysis...</pre>
+</section>
+
+<section class="card">
+    <h2>About CyberShield</h2>
+    <p>Built using Python, FastAPI, Scikit-learn,
+    Random Forest, Isolation Forest and SQLite.</p>
+    <p>Guest results are not saved to the admin alert database.
+    No actual network attacks are performed.</p>
+    <p>Educational project by Aryan Singh.</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+CyberShield AI &copy; 2026 Aryan Singh.
+Educational demonstration. Predictions are not security guarantees.
+</footer>
+
+<script>
+
+async function runScan(endpoint, data, output, button) {
+
+    const result = document.getElementById(output);
+
+    button.disabled = true;
+    result.textContent = "Analyzing...";
+
+    try {
+
+        const response = await fetch("/detect/demo/" + endpoint, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const body = await response.json();
+
+        result.textContent = JSON.stringify(body, null, 2);
+
+    } catch (error) {
+
+        result.textContent = "Request failed. Please try again.";
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+}
+
+function scanPhishing(button) {
+
+    const url = document.getElementById("url").value.trim();
+
+    if (!url) {
+        document.getElementById("phishing").textContent =
+            "Please enter a URL.";
+        return;
+    }
+
+    runScan("phishing", {url}, "phishing", button);
+}
+
+function scanNetwork(button) {
+
+    const data = Array(41).fill(0);
+
+    data[1] = "tcp";
+    data[2] = "http";
+    data[3] = "SF";
+    data[4] = 200;
+    data[5] = 500;
+
+    runScan("network", {network_data: data}, "network", button);
+}
+
+function scanBrute(button) {
+
+    const logs = Array.from({length: 6}, (_, i) => ({
+        ip: "192.0.2.10",
+        status: "failed",
+        timestamp: new Date(
+            Date.now() - i * 5000
+        ).toISOString()
+    }));
+
+    runScan("brute-force", {logs}, "brute", button);
+}
+
+function scanPorts(button) {
+
+    const logs = [21, 22, 23, 80, 443, 8080].map(port => ({
+        source_ip: "192.0.2.10",
+        destination_ip: "198.51.100.20",
+        destination_port: port
+    }));
+
+    runScan("port-scan", {logs}, "ports", button);
+}
+
+function scanDos(button) {
+
+    const logs = [{
+        source_ip: "192.0.2.10",
+        destination_ip: "198.51.100.20",
+        packet_count: 1000
+    }];
+
+    runScan("dos", {logs}, "dos", button);
+}
+
+</script>
+</body>
+</html>
