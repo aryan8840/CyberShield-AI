@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield AI</title>
+    <link rel="stylesheet" href="/static/style.css?v=20">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>CYBERSHIELD AI</h2>
+      <p>Security Intelligence Platform</p>
+<nav>
+
+    <p class="nav-heading">OVERVIEW</p>
+
+    <a href="#dashboard">Dashboard</a>
+    <a href="#analytics">Threat Analytics</a>
+    <a href="#threat-activity">Activity Monitor</a>
+
+    <p class="nav-heading">AI DETECTION</p>
+
+    <a href="#phishing">Phishing Scanner</a>
+    <a href="#network">Network Intrusion</a>
+
+    <p class="nav-heading">SECURITY TOOLS</p>
+
+    <a href="#brute-force">Brute Force Detection</a>
+    <a href="#port-scan">Port Scan Detection</a>
+    <a href="#dos">DoS Detection</a>
+    <a href="#log-upload">CSV Log Analyzer</a>
+    <a href="#file-scanner">File Scanner</a>
+    <a href="#threat-intelligence">Threat Intelligence</a>
+
+    <p class="nav-heading">SECURITY OPERATIONS</p>
+
+    <a href="#prevention">Threat Prevention</a>
+    <a href="#recent-activity">Recent Activity</a>
+    <a href="#alerts">Alert History</a>
+
+</nav>
+
+    
+        <button class="logout-btn" onclick="logout()">
+    Logout
+</button>
+    </aside>
+
+    <main class="main-content">
+
+        <header id="dashboard">
+            <h1>Security Operations Dashboard</h1>
+            <p>AI-Powered Threat Detection System</p>
+            <span id="system-status">Checking status...</span>
+        </header>
+
+        <section class="stats">
+
+            <div class="card">
+                <h3>Total Scans</h3>
+                <h2 id="total-scans">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Threats Detected</h3>
+                <h2 id="total-threats">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Normal Detections</h3>
+                <h2 id="normal-scans">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>AI Models</h3>
+                <h2>3</h2>
+            </div>
+
+        </section>
+        <section class="panel" id="threat-activity">
+
+    <h2>Threat Activity Monitor</h2>
+
+    <p>Security scan activity over the last 7 days (UTC)</p>
+
+    <div class="activity-chart">
+
+        <canvas id="activityChart"></canvas>
+
+    </div>
+
+    <p id="activity-status">Loading analytics...</p>
+
+</section>
+       
+<section class="panel" id="analytics">
+
+    <h2>Security Threat Analytics</h2>
+    <p>Threat distribution based on detection history.</p>
+
+    <div class="analytics-grid">
+
+        <div class="chart-container">
+            <div id="threat-chart">
+                <div class="chart-center">
+                    <h2 id="chart-total">0</h2>
+                    <span>Total Scans</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-legend">
+
+            <div class="legend-item">
+                <span class="dot" style="background:#4ade80"></span>
+                Normal
+                <strong id="normal-count">0</strong>
+            </div>
+
+            <div class="legend-item">
+                <span class="dot" style="background:#f87171"></span>
+                Phishing
+                <strong id="phishing-count">0</strong>
+            </div>
+
+            <div class="legend-item">
+                <span class="dot" style="background:#fbbf24"></span>
+                Network Intrusion
+                <strong id="network-count">0</strong>
+            </div>
+
+            <div class="legend-item">
+                <span class="dot" style="background:#22d3ee"></span>
+                Brute Force
+                <strong id="brute-count">0</strong>
+            </div>
+
+            <div class="legend-item">
+                <span class="dot" style="background:#c084fc"></span>
+                Port Scan
+                <strong id="port-count">0</strong>
+            </div>
+
+            <div class="legend-item">
+                <span class="dot" style="background:#fb923c"></span>
+                DoS
+                <strong id="dos-count">0</strong>
+            </div>
+
+            <div class="legend-item">
+
+    <span class="dot" style="background:#f472b6"></span>
+
+    Suspicious Files
+
+    <strong id="file-count">0</strong>
+
+</div>
+            <div class="risk-box">
+                <p>Overall Threat Rate</p>
+                <h2 id="threat-rate">0%</h2>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+ 
+
+        <section class="panel" id="phishing">
+
+            <h2>Phishing URL Scanner</h2>
+            <p>Analyze suspicious URLs using machine learning.</p>
+
+            <input
+                type="text"
+                id="url-input"
+                placeholder="Enter website URL"
+            >
+
+            <button onclick="scanURL()">
+                Analyze URL
+            </button>
+
+            <pre id="phishing-result"></pre>
+
+        </section>
+
+       
+<section class="panel" id="network">
+
+    <h2>AI Network Intrusion Detection</h2>
+
+    <p>Analyze network traffic using Hybrid AI Models.</p>
+
+    <textarea
+        id="network-input"
+        rows="8"
+        placeholder="Enter network features in JSON format">
+    </textarea>
+
+    <button onclick="scanNetwork()">
+        Analyze Network Traffic
+    </button>
+
+    <pre id="network-result"></pre>
+
+    <div class="ai-analysis">
+
+        <h3>AI Threat Assessment</h3>
+
+        <div class="ai-grid">
+
+            <div class="ai-card">
+                <p>Attack Probability</p>
+                <h2 id="ai-probability">--%</h2>
+
+                <div class="ai-progress">
+                    <div id="ai-progress-fill"></div>
+                </div>
+
+                <small>Random Forest Model</small>
+            </div>
+
+            <div class="ai-card">
+                <p>Anomaly Score</p>
+                <h2 id="ai-anomaly-score">--</h2>
+
+                <small id="ai-anomaly-status">
+                    Awaiting scan
+                </small>
+            </div>
+
+            <div class="ai-card">
+                <p>Threat Risk Level</p>
+                <h2 id="ai-risk-level">--</h2>
+                <small>Hybrid AI Assessment</small>
+            </div>
+
+            <div class="ai-card">
+                <p>Model Agreement</p>
+                <h2 id="ai-agreement">--</h2>
+
+                <small id="ai-assessment">
+                    No analysis available
+                </small>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+      
+         
+
+        <section class="panel" id="brute-force">
+
+    <h2>Brute Force Detection</h2>
+    <p>Detect suspicious failed login attempts.</p>
+
+    <textarea id="brute-input"
+        placeholder="Paste login logs in JSON format"></textarea>
+
+    <button onclick="loadSample('brute')">
+        Load Sample Data
+    </button>
+
+    <button onclick="scanRule('brute', 'brute-force')">
+        Analyze Login Logs
+    </button>
+
+    <pre id="brute-result"></pre>
+
+</section>
+
+
+<section class="panel" id="port-scan">
+
+    <h2>Port Scan Detection</h2>
+    <p>Identify suspicious port scanning activity.</p>
+
+    <textarea id="port-input"
+        placeholder="Paste network port logs"></textarea>
+
+    <button onclick="loadSample('port')">
+        Load Sample Data
+    </button>
+
+    <button onclick="scanRule('port', 'port-scan')">
+        Analyze Ports
+    </button>
+
+    <pre id="port-result"></pre>
+
+</section>
+
+
+<section class="panel" id="dos">
+
+    <h2>DoS Attack Detection</h2>
+    <p>Identify suspicious traffic flooding.</p>
+
+    <textarea id="dos-input"
+        placeholder="Paste traffic logs"></textarea>
+
+    <button onclick="loadSample('dos')">
+        Load Sample Data
+    </button>
+
+    <button onclick="scanRule('dos', 'dos')">
+        Analyze Traffic
+    </button>
+
+    <pre id="dos-result"></pre>
+
+</section>
+<section class="panel" id="log-upload">
+
+    <h2>Security Log File Analyzer</h2>
+
+    <p>Upload CSV files to detect security threats.</p>
+
+    <label>Select Detection Type</label>
+
+    <select id="detection-type">
+
+        <option value="brute-force">
+            Brute Force Detection
+        </option>
+
+        <option value="port-scan">
+            Port Scan Detection
+        </option>
+
+        <option value="dos">
+            DoS Attack Detection
+        </option>
+
+    </select>
+
+    <div class="upload-box">
+
+        <h3>Upload Security Logs</h3>
+
+        <p>CSV files only | Maximum 1 MB</p>
+
+        <input type="file" id="log-file" accept=".csv">
+
+    </div>
+
+    <button onclick="uploadLogs()">
+        Analyze Security Logs
+    </button>
+
+    <pre id="upload-result"></pre>
+
+</section>
+<section class="panel" id="file-scanner">
+
+    <h2>Suspicious File Analyzer</h2>
+
+    <p>Analyze file hashes and suspicious indicators.</p>
+
+    <div class="upload-box">
+
+        <h3>Upload File for Security Analysis</h3>
+
+        <p>Maximum file size: 5 MB</p>
+
+        <input type="file" id="suspicious-file">
+
+    </div>
+
+    <button onclick="scanFile()">
+        Analyze File
+    </button>
+
+    <pre id="file-result"></pre>
+    <section class="panel" id="threat-intelligence">
+
+    <h2>Threat Intelligence Scanner</h2>
+
+    <p>Check indicators against the demo threat database.</p>
+
+    <label>Select Indicator Type</label>
+
+    <select id="indicator-type">
+
+        <option value="ip">IP Address</option>
+
+        <option value="domain">Domain Name</option>
+
+        <option value="hash">SHA-256 File Hash</option>
+
+    </select>
+
+    <input type="text" id="indicator-input"
+           placeholder="Enter IP, domain or SHA-256 hash">
+
+    <button onclick="scanReputation()">
+        Check Reputation
+    </button>
+
+    <pre id="reputation-result"></pre>
+
+<div class="vt-container">
+
+    <h3>Global Threat Intelligence</h3>
+
+    <p>Powered by VirusTotal</p>
+
+    <select id="vt-type">
+        <option value="ip">IP Address</option>
+        <option value="domain">Domain</option>
+        <option value="hash">SHA256 File Hash</option>
+    </select>
+
+    <input
+        type="text"
+        id="vt-input"
+        placeholder="Enter IP, domain or SHA256 hash"
+    >
+
+    <button id="vt-button" onclick="scanVirusTotal()">
+        Check Global Reputation
+    </button>
+
+    <p id="vt-status">Awaiting scan</p>
+
+    <div class="vt-grid">
+
+        <div class="vt-card">
+            <p>Malicious</p>
+            <h2 id="vt-malicious">--</h2>
+        </div>
+
+        <div class="vt-card">
+            <p>Suspicious</p>
+            <h2 id="vt-suspicious">--</h2>
+        </div>
+
+        <div class="vt-card">
+            <p>Harmless</p>
+            <h2 id="vt-harmless">--</h2>
+        </div>
+
+        <div class="vt-card">
+            <p>Undetected</p>
+            <h2 id="vt-undetected">--</h2>
+        </div>
+
+    </div>
+
+    <div class="vt-summary">
+        <p>Total Engine Results:
+            <strong id="vt-total">--</strong>
+        </p>
+
+        <p>Risk Level:
+            <strong id="vt-risk">--</strong>
+        </p>
+
+        <p>Source: VirusTotal</p>
+    </div>
+
+    <small>
+        Only submit public indicators.
+        No detection does not guarantee safety.
+    </small>
+
+</div>
+
+
+</section>
+
+</section>
+<section class="panel" id="prevention">
+
+    <h2>Threat Prevention Center</h2>
+    <div class="auto-response-box">
+
+        <h3>Automatic Threat Response</h3>
+
+        <p>Automatically simulate blocking high-risk IPs.</p>
+
+        <div class="auto-response-control">
+
+            <span id="auto-response-status">
+                Checking status...
+            </span>
+
+            <button id="auto-response-btn"
+                    onclick="toggleAutoResponse()">
+                Loading...
+            </button>
+
+        </div>
+
+        <p class="simulation-note">
+            Simulation Mode - No actual network blocking.
+        </p>
+
+    </div>
+
+    <p>Simulation Mode - No actual firewall changes</p>
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>Blocked IPs</h3>
+            <h2 id="blocked-count">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Recent Prevention Actions</h3>
+            <h2 id="action-count">0</h2>
+        </div>
+
+    </div>
+
+    <h3>Block Suspicious IP</h3>
+
+    <input type="text" id="block-ip"
+           placeholder="Enter IP address">
+
+    <input type="text" id="block-reason"
+           placeholder="Enter blocking reason">
+
+    <button onclick="blockIP()">Block IP</button>
+
+    <pre id="prevention-result"></pre>
+
+    <h3>Active Blocklist</h3>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Reason</th>
+                    <th>Blocked At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="blocklist-table"></tbody>
+        </table>
+
+    </div>
+
+    <h3>Prevention History</h3>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Action</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+
+            <tbody id="prevention-history"></tbody>
+        </table>
+
+    </div>
+
+</section>
+<section class="panel" id="recent-activity">
+
+    <h2>Recent Security Activity</h2>
+
+    <p>Latest detection and prevention events</p>
+
+    <div id="activity-timeline">
+
+        Loading security activity...
+
+    </div>
+
+</section>
+        <section class="panel" id="alerts">
+
+            <h2>Recent Security Alerts</h2>
+
+            <button onclick="loadAlerts()">
+                Refresh Alerts
+            </button>
+
+            <div class="table-container">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category</th>
+                            <th>Prediction</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alerts-table"></tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <footer>
+            CyberShield AI | Security Intelligence Platform
+        </footer>
+
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <script src="/static/script.js?v=20"></script>
+</body>
+</html>

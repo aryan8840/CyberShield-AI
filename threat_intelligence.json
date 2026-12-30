@@ -1,0 +1,15 @@
+{
+    "malicious_ips": [
+        "192.0.2.100",
+        "198.51.100.50",
+        "203.0.113.99"
+    ],
+    "malicious_domains": [
+        "fake-login.example",
+        "secure-bank-verify.example",
+        "password-update.example"
+    ],
+    "malicious_hashes": [
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+}

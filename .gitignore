@@ -55,3 +55,12 @@ Thumbs.db
 test_virustotal_limit.pytest_virustotal_limit.py
 anomaly_report.csv
 test_request.json
+
+# Local security logs
+auth_logs.csv
+network_logs.csv
+security_logs.csv
+traffic_logs.csv
+
+# Model files pending redistribution review
+models/
