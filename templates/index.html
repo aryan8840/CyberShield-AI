@@ -37,14 +37,39 @@
 
     <p class="nav-heading">SECURITY OPERATIONS</p>
 
-    <a href="#prevention">Threat Prevention</a>
+    <a href="#prevention" data-admin-only style="display:none;">Threat Prevention</a>
     <a href="#recent-activity">Recent Activity</a>
     <a href="#alerts">Alert History</a>
 
 </nav>
 
     
-        <button class="logout-btn" onclick="logout()">
+        <div id="account-profile" style="
+        padding:12px;
+        margin:10px 0;
+        border:1px solid #334155;
+        border-radius:10px;
+        background:#111c2e;
+        overflow-wrap:anywhere;
+    ">
+        <div style="font-size:11px;color:#94a3b8;">
+            SIGNED IN AS
+        </div>
+
+        <div id="account-username" style="
+            font-weight:600;
+            color:#e2e8f0;
+            margin:6px 0;
+        ">Loading...</div>
+
+        <span id="account-role" style="
+            color:#22d3ee;
+            font-size:11px;
+            font-weight:bold;
+        "></span>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">
     Logout
 </button>
     </aside>
@@ -480,7 +505,7 @@
 </section>
 
 </section>
-<section class="panel" id="prevention">
+<section class="panel" id="prevention" data-admin-only style="display:none;">
 
     <h2>Threat Prevention Center</h2>
     <div class="auto-response-box">
@@ -621,6 +646,6 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
 
-    <script src="/static/script.js?v=20"></script>
+    <script src="/static/script.js?v=21"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import os
 import sqlite3
 
-from database import create_users_table, get_user
+from database import migrate_multi_user, get_user
 from auth import hash_password, verify_password
 
 
@@ -13,26 +13,27 @@ def setup_demo_account():
     if not username or not 12 <= len(password) <= 256:
         raise RuntimeError("Valid admin credentials are required.")
 
-    create_users_table()
+    migrate_multi_user()
 
     user = get_user(username)
 
     if user and verify_password(password, user["password_hash"]):
-        print("Admin account already configured.")
-        return
-
-    password_hash = hash_password(password)
+        password_hash = user["password_hash"]
+    else:
+        password_hash = hash_password(password)
 
     with sqlite3.connect("cybershield.db") as conn:
 
         conn.execute("""
-            INSERT INTO users (username, password_hash)
-            VALUES (?, ?)
+            INSERT INTO users (username, password_hash, role)
+            VALUES (?, ?, 'admin')
             ON CONFLICT(username)
-            DO UPDATE SET password_hash = excluded.password_hash
+            DO UPDATE SET
+                password_hash = excluded.password_hash,
+                role = 'admin'
         """, (username, password_hash))
 
-    print("Admin credentials synchronized successfully.")
+    print("Cloud admin account configured successfully.")
 
 
 if __name__ == "__main__":

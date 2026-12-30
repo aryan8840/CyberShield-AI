@@ -1,4 +1,69 @@
 
+let currentAccountPromise = null;
+
+function getCurrentAccount() {
+
+    if (!currentAccountPromise) {
+
+        currentAccountPromise = apiRequest("/me")
+            .catch(error => {
+                currentAccountPromise = null;
+                throw error;
+            });
+
+    }
+
+    return currentAccountPromise;
+}
+
+
+async function isAdminAccount() {
+
+    try {
+        const account = await getCurrentAccount();
+        return account.role === "admin";
+    } catch (error) {
+        return false;
+    }
+
+}
+
+
+async function initializeAccountProfile() {
+
+    try {
+
+        const account = await getCurrentAccount();
+
+        document.getElementById("account-username")
+            .textContent = account.username;
+
+        document.getElementById("account-role")
+            .textContent = account.role === "admin"
+                ? "ADMINISTRATOR"
+                : "REGISTERED USER";
+
+        document.querySelectorAll("[data-admin-only]")
+            .forEach(element => {
+                element.style.display =
+                    account.role === "admin" ? "" : "none";
+            });
+
+    } catch (error) {
+
+        console.error("Account profile unavailable", error);
+
+    }
+
+}
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeAccountProfile
+);
+
+
 // ========================================
 // CYBERSHIELD AI - DASHBOARD JAVASCRIPT
 // ========================================
@@ -669,6 +734,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 async function blockIP() {
 
+    if (!(await isAdminAccount())) return;
+
     const ip = document
         .getElementById("block-ip").value.trim();
 
@@ -712,6 +779,8 @@ async function blockIP() {
 
 async function unblockIP(ip) {
 
+    if (!(await isAdminAccount())) return;
+
     const result = document
         .getElementById("prevention-result");
 
@@ -739,6 +808,8 @@ async function unblockIP(ip) {
 // LOAD BLOCKLIST AND HISTORY
 
 async function loadPrevention() {
+
+    if (!(await isAdminAccount())) return;
 
     try {
 
@@ -1034,7 +1105,7 @@ async function loadTimeline() {
 
             apiRequest("/alerts"),
 
-            apiRequest("/prevention/history")
+            (await isAdminAccount()) ? apiRequest("/prevention/history") : Promise.resolve([])
 
         ]);
 
@@ -1264,6 +1335,8 @@ function updateAutoResponseUI() {
 
 async function loadAutoResponse() {
 
+    if (!(await isAdminAccount())) return;
+
     const button = document.getElementById(
         "auto-response-btn"
     );
@@ -1299,6 +1372,8 @@ async function loadAutoResponse() {
 
 
 async function toggleAutoResponse() {
+
+    if (!(await isAdminAccount())) return;
 
     const button = document.getElementById(
         "auto-response-btn"

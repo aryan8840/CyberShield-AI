@@ -95,6 +95,8 @@ app = FastAPI(
 create_database()
 
 create_users_table()
+from database import migrate_multi_user
+migrate_multi_user()
 
 create_blocklist()
 
@@ -247,6 +249,19 @@ def require_login(request: Request):
 # IP VALIDATION
 # ==========================================
 
+def require_admin(user=Depends(require_login)):
+
+    account = get_user(user)
+
+    if not account or account.get("role") != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Admin access required"
+        )
+
+    return user
+
+
 def validate_ips(logs):
 
     try:
@@ -279,6 +294,56 @@ def validate_ips(logs):
 def login_page():
 
     return FileResponse("static/login.html")
+
+
+
+@app.post("/register", status_code=201)
+def register_account(data: LoginRequest):
+
+    import re
+    from database import create_user
+    from auth import hash_password
+
+    username = data.username.strip()
+    password = data.password
+
+    if not re.fullmatch(r"[a-zA-Z0-9_]{3,30}", username):
+        raise HTTPException(
+            status_code=400,
+            detail="Username must contain 3-30 letters, numbers or underscores"
+        )
+
+    if not 12 <= len(password) <= 256:
+        raise HTTPException(
+            status_code=400,
+            detail="Password must contain at least 12 characters"
+        )
+
+    if username.casefold() in {
+        "admin", "administrator", "root", "cybershield_demo",
+        os.getenv("DEMO_USERNAME", "").strip().casefold()
+    }:
+        raise HTTPException(
+            status_code=400,
+            detail="Username is unavailable"
+        )
+
+    if get_user(username):
+        raise HTTPException(
+            status_code=409,
+            detail="Username already exists"
+        )
+
+    if not create_user(username, hash_password(password)):
+        raise HTTPException(
+            status_code=409,
+            detail="Username already exists"
+        )
+
+    return {
+        "status": "success",
+        "message": "Account created successfully"
+    }
 
 
 @app.post("/login")
@@ -358,7 +423,7 @@ def dashboard(request: Request):
 
     token = request.cookies.get("access_token")
 
-    if not token or not verify_token(token):
+    if not token or not get_user(verify_token(token) or ''):
 
         return RedirectResponse("/login")
 
@@ -398,7 +463,7 @@ def phishing_detection(
         {
             "phishing_probability":
                 result["phishing_probability"]
-        }
+        }, username=user
     )
 
     return result
@@ -439,7 +504,7 @@ def brute_force_api(
 
         result["alerts"],
 
-        enabled=auto_response_enabled
+        enabled=(auto_response_enabled and get_user(user).get("role") == "admin")
 
     )
 
@@ -451,7 +516,7 @@ def brute_force_api(
 
         {
             "total_alerts": result["total_alerts"]
-        }
+        }, username=user
 
     )
 
@@ -488,7 +553,7 @@ def port_scan_api(
 
         {
             "total_alerts": result["total_alerts"]
-        }
+        }, username=user
 
     )
 
@@ -521,7 +586,7 @@ def dos_api(
 
         result["alerts"],
 
-        enabled=auto_response_enabled
+        enabled=(auto_response_enabled and get_user(user).get("role") == "admin")
 
     )
 
@@ -533,7 +598,7 @@ def dos_api(
 
         {
             "total_alerts": result["total_alerts"]
-        }
+        }, username=user
 
     )
 
@@ -707,7 +772,7 @@ async def file_detection(
 
                 "sha256": result["sha256"]
 
-            }
+            }, username=user
 
         )
 
@@ -756,19 +821,19 @@ def reputation_detection(
 @app.get("/alerts")
 def alert_history(user=Depends(require_login)):
 
-    return get_alerts()
+    return get_alerts(user)
 
 
 @app.get("/statistics")
 def statistics(user=Depends(require_login)):
 
-    return get_statistics()
+    return get_statistics(user)
 
 
 @app.get("/analytics/daily")
 def daily_activity_api(user=Depends(require_login)):
 
-    return get_daily_activity()
+    return get_daily_activity(user)
 
 
 # ==========================================
@@ -780,7 +845,7 @@ def block_ip_api(
 
     request: BlockRequest,
 
-    user=Depends(require_login)
+    user=Depends(require_admin)
 
 ):
 
@@ -807,7 +872,7 @@ def unblock_ip_api(
 
     request: UnblockRequest,
 
-    user=Depends(require_login)
+    user=Depends(require_admin)
 
 ):
 
@@ -824,13 +889,13 @@ def unblock_ip_api(
 
 
 @app.get("/prevention/blocklist")
-def blocklist_api(user=Depends(require_login)):
+def blocklist_api(user=Depends(require_admin)):
 
     return get_blocklist()
 
 
 @app.get("/prevention/history")
-def prevention_history_api(user=Depends(require_login)):
+def prevention_history_api(user=Depends(require_admin)):
 
     return get_prevention_history()
 
@@ -840,7 +905,7 @@ def prevention_history_api(user=Depends(require_login)):
 # ==========================================
 
 @app.get("/prevention/auto-response/status")
-def auto_response_status(user=Depends(require_login)):
+def auto_response_status(user=Depends(require_admin)):
 
     return {
 
@@ -856,7 +921,7 @@ def update_auto_response(
 
     request: AutoResponseSettings,
 
-    user=Depends(require_login)
+    user=Depends(require_admin)
 
 ):
 
@@ -926,7 +991,7 @@ def network_detection(
     save_alert(
         "Network Intrusion",
         result["prediction"],
-        result
+        result, username=user
     )
 
     return result
@@ -1044,7 +1109,7 @@ async def security_middleware(request: Request, call_next):
 
     # Login protection
 
-    if path == "/login" and method == "POST":
+    if path in ["/login", "/register"] and method == "POST":
 
         key = f"login:{client_ip}"
         limit = 5
@@ -1114,109 +1179,31 @@ async def security_middleware(request: Request, call_next):
 # PUBLIC GUEST DEMO
 # ==========================================
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 @app.get("/demo")
-def guest_demo_page():
-    return FileResponse("templates/demo.html")
+def old_demo_redirect():
+    return RedirectResponse("/login", status_code=303)
 
 
-@app.post("/detect/demo/phishing")
-def guest_phishing(request: URLRequest):
 
-    from input_validator import validate_url
+@app.get("/me")
+def current_user(user=Depends(require_login)):
 
-    try:
-        url = request.url.strip()
-        validate_url(url)
-        return detect_phishing(url)
+    account = get_user(user)
 
-    except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error)
-        )
-
-
-@app.post("/detect/demo/brute-force")
-def guest_brute_force(request: BruteForceRequest):
-
-    logs = [
-        log.model_dump(mode="json")
-        for log in request.logs
-    ]
-
-    validate_ips(logs)
-
-    try:
-        return detect_brute_force(logs)
-
-    except (ValueError, TypeError):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid or inconsistent timestamps"
-        )
-
-
-@app.post("/detect/demo/port-scan")
-def guest_port_scan(request: PortScanRequest):
-
-    logs = [
-        log.model_dump()
-        for log in request.logs
-    ]
-
-    validate_ips(logs)
-
-    return detect_port_scan(logs)
-
-
-@app.post("/detect/demo/dos")
-def guest_dos(request: DoSRequest):
-
-    logs = [
-        log.model_dump()
-        for log in request.logs
-    ]
-
-    validate_ips(logs)
-
-    return detect_dos(logs)
-
-
-@app.post("/detect/demo/network")
-def guest_network(request: NetworkRequest):
-
-    data = request.network_data
-
-    if len(data) != len(features):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Expected {len(features)} network features"
-        )
-
-    categorical = ["protocol_type", "service", "flag"]
-
-    for name, value in zip(features, data):
-
-        if name in categorical:
-
-            if not isinstance(value, str) or len(value) > 100:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Invalid categorical feature: {name}"
-                )
-
-        else:
-
-            if not isinstance(value, (int, float)):
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Invalid numeric feature: {name}"
-                )
-
-            if not math.isfinite(value) or not 0 <= value <= 10**12:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Invalid numeric value: {name}"
-                )
-
-    return detect_threat(data)
+    return {
+        "username": account["username"],
+        "role": account["role"]
+    }

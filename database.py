@@ -22,35 +22,37 @@ def create_database():
     conn.close()
 
 
-def save_alert(attack_type, prediction, details):
+def save_alert(attack_type, prediction, details, username):
     conn = sqlite3.connect("cybershield.db")
     cursor = conn.cursor()
 
     cursor.execute("""
         INSERT INTO alerts
-        (attack_type, prediction, details, timestamp)
-        VALUES (?, ?, ?, ?)
+        (attack_type, prediction, details, timestamp, username)
+        VALUES (?, ?, ?, ?, ?)
     """, (
         attack_type,
         prediction,
         json.dumps(details),
-        datetime.now(timezone.utc).isoformat()
+        datetime.now(timezone.utc).isoformat(),
+        username
     ))
 
     conn.commit()
     conn.close()
 
 
-def get_alerts():
+def get_alerts(username):
     conn = sqlite3.connect("cybershield.db")
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
 
     cursor.execute("""
         SELECT * FROM alerts
+        WHERE username = ?
         ORDER BY id DESC
         LIMIT 100
-    """)
+    """, (username,))
 
     alerts = []
 
@@ -66,20 +68,20 @@ def get_alerts():
 if __name__ == "__main__":
     create_database()
     print("Database Ready")
-def get_statistics():
+def get_statistics(username):
 
     conn = sqlite3.connect("cybershield.db")
     cursor = conn.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM alerts")
+    cursor.execute("SELECT COUNT(*) FROM alerts WHERE username = ?", (username,))
     total = cursor.fetchone()[0]
 
     cursor.execute("""
         SELECT attack_type, COUNT(*)
         FROM alerts
-        WHERE prediction IN ('ATTACK', 'PHISHING')
+        WHERE username = ? AND prediction IN ('ATTACK', 'PHISHING')
         GROUP BY attack_type
-    """)
+    """, (username,))
 
     categories = dict(cursor.fetchall())
 
@@ -175,7 +177,7 @@ def get_user(username):
 from datetime import timedelta
 
 
-def get_daily_activity():
+def get_daily_activity(username):
 
     today = datetime.now(timezone.utc).date()
 
@@ -201,8 +203,8 @@ def get_daily_activity():
                         END
                     )
                 FROM alerts
-                WHERE DATE(timestamp) = ?
-            """, (date_string,))
+                WHERE DATE(timestamp) = ? AND username = ?
+            """, (date_string, username))
 
             total, threats = cursor.fetchone()
 
@@ -221,3 +223,51 @@ def get_daily_activity():
             })
 
     return activity
+
+
+def migrate_multi_user():
+
+    create_database()
+    create_users_table()
+
+    with sqlite3.connect("cybershield.db") as conn:
+
+        conn.execute("BEGIN IMMEDIATE")
+
+        users = [
+            row[1] for row in
+            conn.execute("PRAGMA table_info(users)")
+        ]
+
+        if "role" not in users:
+            conn.execute("""
+                ALTER TABLE users
+                ADD COLUMN role TEXT NOT NULL DEFAULT 'user'
+            """)
+
+        alerts = [
+            row[1] for row in
+            conn.execute("PRAGMA table_info(alerts)")
+        ]
+
+        if "username" not in alerts:
+            conn.execute("""
+                ALTER TABLE alerts
+                ADD COLUMN username TEXT
+            """)
+
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_alert_username
+            ON alerts(username)
+        """)
+
+    print("Multi-user database ready")
+
+
+def set_admin_role(username):
+
+    with sqlite3.connect("cybershield.db") as conn:
+        conn.execute(
+            "UPDATE users SET role = 'admin' WHERE username = ?",
+            (username,)
+        )
